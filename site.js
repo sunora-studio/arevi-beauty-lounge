@@ -71,3 +71,106 @@
     upgradeArrows();
   }
 })();
+/* ===================================
+   AREVI — CINEMATIC VIDEO EXPERIENCE
+   SUNORA STUDIO
+=================================== */
+
+(function () {
+
+  function initCinematicVideos() {
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    const videos = document.querySelectorAll('video');
+
+    const observer = 'IntersectionObserver' in window
+      ? new IntersectionObserver((entries) => {
+
+          entries.forEach(entry => {
+
+            const video = entry.target;
+
+            if (entry.isIntersecting) {
+
+              if (!reducedMotion &&
+                  video.dataset.userPaused !== 'true') {
+                video.play().catch(() => {});
+              }
+
+            } else {
+              video.pause();
+            }
+
+          });
+
+        }, { threshold: 0.15 })
+      : null;
+
+    videos.forEach(video => {
+
+      video.muted = true;
+      video.defaultMuted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.controls = false;
+
+      video.setAttribute('muted', '');
+      video.setAttribute('loop', '');
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+      video.setAttribute('preload', 'metadata');
+
+      video.removeAttribute('controls');
+
+      video.autoplay = !reducedMotion;
+
+      video.disablePictureInPicture = true;
+      video.disableRemotePlayback = true;
+
+      video.addEventListener('click', () => {
+
+        if (video.paused) {
+          video.dataset.userPaused = 'false';
+          video.play().catch(() => {});
+        } else {
+          video.dataset.userPaused = 'true';
+          video.pause();
+        }
+
+      });
+
+      video.tabIndex = 0;
+
+      video.addEventListener('keydown', event => {
+        if (event.key === 'Enter' ||
+            event.key === ' ') {
+          event.preventDefault();
+          video.click();
+        }
+      });
+
+      if (observer) {
+        observer.observe(video);
+      } else if (!reducedMotion) {
+        video.play().catch(() => {});
+      }
+
+    });
+
+  }
+
+  if (document.readyState === 'loading') {
+
+    document.addEventListener(
+      'DOMContentLoaded',
+      initCinematicVideos
+    );
+
+  } else {
+    initCinematicVideos();
+  }
+
+})();
